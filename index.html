@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>The Cold Call Floor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&family=Fira+Code:wght@400;600&display=swap');
+
+        :root {
+            --neon-green: #10B981;
+            --neon-red: #EF4444;
+            --bg-dark: #05070a;
+            --panel-dark: #111827;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: #e5e7eb;
+            overflow: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) translateX(-50%) scale(1); text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+            100% { opacity: 0; transform: translateY(-80px) translateX(-50%) scale(1.5); text-shadow: 0 0 20px rgba(255,255,255,0); }
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        @keyframes crt-flicker {
+            0% { opacity: 0.97; }
+            5% { opacity: 0.95; }
+            10% { opacity: 0.9; }
+            15% { opacity: 0.95; }
+            20% { opacity: 0.99; }
+            50% { opacity: 0.95; }
+            80% { opacity: 0.9; }
+            100% { opacity: 0.97; }
+        }
+
+        @keyframes pulseBorder {
+            0% { border-color: rgba(239, 68, 68, 0.3); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.2), inset 0 0 0 0 rgba(239, 68, 68, 0.2); }
+            50% { border-color: rgba(239, 68, 68, 0.8); box-shadow: 0 0 20px 5px rgba(239, 68, 68, 0.4), inset 0 0 50px 0 rgba(239, 68, 68, 0.4); }
+            100% { border-color: rgba(239, 68, 68, 0.3); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.2), inset 0 0 0 0 rgba(239, 68, 68, 0.2); }
+        }
+        
+        @keyframes barberpole {
+            0% { background-position: 0 0; }
+            100% { background-position: 40px 40px; }
+        }
+
+        @keyframes moneyPop {
+            0% { transform: scale(1); color: #34d399; text-shadow: 0 0 0 transparent; }
+            50% { transform: scale(1.2); color: #10b981; text-shadow: 0 0 10px #10b981; }
+            100% { transform: scale(1); color: #34d399; text-shadow: 0 0 0 transparent; }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            60% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes switchAnim {
+            0% { opacity: 0.8; transform: translateX(-5px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+
+        /* --- UTILITY CLASSES --- */
+        .shake-anim { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        .glitch-anim { animation: glitch 0.2s cubic-bezier(.25, .46, .45, .94) both infinite; }
+        .danger-pulse { animation: pulseBorder 1.5s infinite; }
+        .money-pop { animation: moneyPop 0.3s ease-out; }
+        .pop-anim { animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .switch-anim { animation: switchAnim 0.3s ease-out; }
+        
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        .scanlines {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            z-index: 40;
+            pointer-events: none;
+        }
+
+        .crt-flicker {
+            animation: crt-flicker 0.1s infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 2px; }
+
+        .log-item {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            border-left: 2px solid transparent;
+            animation: slideIn 0.2s ease-out;
+            margin-bottom: 4px;
+            line-height: 1.3;
+            background: rgba(0,0,0,0.4);
+            padding: 6px 10px;
+            border-radius: 0 4px 4px 0;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .btn-press { 
+            transition: all 0.1s;
+            touch-action: manipulation;
+            position: relative;
+            overflow: hidden;
+            min-height: 44px;
+        }
+        .btn-press:active { transform: scale(0.96); filter: brightness(1.1); }
+        
+        .gloss-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 40%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.2), rgba(255,255,255,0));
+            pointer-events: none;
+            border-radius: 0.5rem 0.5rem 0 0;
+        }
+
+        .striped-bar {
+            background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent);
+            background-size: 20px 20px;
+            animation: barberpole 1s linear infinite;
+        }
+
+        .floating-text {
+            position: absolute;
+            left: 50%;
+            top: 30%;
+            transform: translateX(-50%);
+            font-weight: 900;
+            font-size: 1.8rem;
+            pointer-events: none;
+            z-index: 100;
+            animation: floatUp 0.8s cubic-bezier(0.215, 0.61, 0.355, 1) forwards;
+            text-shadow: 0 0 10px currentColor;
+            white-space: nowrap;
+        }
+        
+        .neon-text {
+            text-shadow: 0 0 5px rgba(16, 185, 129, 0.8), 0 0 15px rgba(16, 185, 129, 0.4);
+        }
+        
+        .screen-glow {
+            box-shadow: inset 0 0 60px rgba(0,0,0,0.9), 0 0 30px rgba(0,0,0,0.6), 0 0 10px rgba(16, 185, 129, 0.1);
+        }
+
+        .confetti {
+            position: absolute;
+            width: 6px; height: 6px;
+            background-color: #f00;
+            animation: fall 3s linear forwards;
+            z-index: 100; pointer-events: none;
+            box-shadow: 0 0 5px currentColor;
+        }
+        @keyframes fall { to { transform: translateY(100vh) rotate(720deg); } }
+        
+        #particle-canvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.4;
+        }
+
+        /* Text color utilities for logs */
+        .text-emerald-400 { color: #10b981; }
+        .text-red-400 { color: #f87171; }
+        .text-blue-300 { color: #93c5fd; }
+        .text-yellow-400 { color: #fbbf24; }
+        .text-orange-300 { color: #fdba74; }
+        .text-indigo-300 { color: #a5b4fc; }
+        .text-pink-400 { color: #f472b6; }
+        .text-gray-400 { color: #9ca3af; }
+        .text-cyan-400 { color: #22d3ee; }
+        .text-orange-400 { color: #fb923c; }
+
+        /* Mobile-specific fixes */
+        @media (max-width: 768px) {
+            .mobile-fix {
+                max-height: 40vh !important;
+                min-height: 200px !important;
+            }
+            
+            .mobile-log-fix {
+                max-height: 20vh !important;
+                min-height: 120px !important;
+            }
+        }
+    </style>
+</head>
+<body class="h-[100dvh] w-full flex flex-col md:flex-row overflow-hidden bg-black text-gray-200">
+
+    <div class="scanlines"></div>
+    <div id="flash-overlay" class="fixed inset-0 pointer-events-none z-50 transition-opacity duration-150 opacity-0 mix-blend-overlay bg-white"></div>
+
+    <!-- === START SCREEN === -->
+    <div id="start-screen" class="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center p-4 transition-opacity duration-500">
+        <div class="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_center,#111827_0%,#000_100%)]"></div>
+        <div class="relative z-10 text-center">
+            <h1 class="text-4xl md:text-6xl font-black text-emerald-400 tracking-tighter neon-text italic mb-8 animate-pulse">THE COLD CALL <span class="text-white not-italic">FLOOR</span></h1>
+            
+            <button id="btn-start-game" class="btn-press bg-gradient-to-r from-emerald-600 to-emerald-800 text-white text-xl md:text-2xl font-bold py-5 px-12 rounded-full shadow-[0_0_40px_rgba(16,185,129,0.4)] border border-emerald-400/50 transform hover:scale-105 transition-all">
+                🎧 Put On Headset
+            </button>
+            
+            <p class="text-gray-500 mt-8 text-xs uppercase tracking-[0.25em] font-mono">v22.0 • System Ready</p>
+        </div>
+    </div>
+
+    <!-- === LEFT COLUMN: DASHBOARD & MARKETPLACE === -->
+    <div class="w-full md:w-1/3 lg:w-1/4 bg-gray-900/90 border-r border-white/10 flex flex-col relative z-30 max-h-[35dvh] md:max-h-full border-b md:border-b-0 backdrop-blur-md shadow-[10px_0_30px_rgba(0,0,0,0.5)] mobile-fix">
+        
+        <!-- Header Area -->
+        <div class="p-3 md:p-6 pb-2 flex-shrink-0">
+            <div class="flex flex-col gap-2">
+                <div class="flex justify-between items-baseline">
+                    <h1 class="text-lg md:text-2xl lg:text-3xl font-black text-emerald-400 tracking-tighter neon-text italic">THE COLD CALL <span class="text-white not-italic">FLOOR</span></h1>
+                    <p class="text-[10px] text-gray-500 uppercase tracking-widest font-mono hidden md:block">v22.0</p>
+                </div>
+                
+                <button id="btn-help" class="w-full justify-center text-[10px] md:text-xs bg-slate-800/90 hover:bg-slate-700 text-gray-200 px-4 py-2 md:py-3 rounded-lg border border-slate-600/50 transition flex items-center gap-2 btn-press shadow-lg backdrop-blur-sm font-bold tracking-wide uppercase">
+                    <span>📘</span> Employee Handbook
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-1 gap-2 px-3 md:px-6 mb-2 flex-shrink-0">
+            <!-- Day & Rent Row -->
+            <div class="flex justify-between items-center col-span-2 md:col-span-1 space-x-2">
+                 <div class="flex-1 bg-black/60 px-2 py-1.5 md:px-3 md:py-2 rounded border border-white/5 shadow-inner">
+                    <span class="text-gray-500 font-bold text-[8px] md:text-[9px] uppercase tracking-widest">DAY</span> 
+                    <span class="block text-white font-black text-base md:text-xl text-right drop-shadow-md leading-none">
+                        <span id="day-display">1</span><span class="text-gray-400 text-[10px] font-normal">/3</span>
+                    </span>
+                 </div>
+                 <div class="flex-1 bg-black/60 px-2 py-1.5 md:px-3 md:py-2 rounded border border-white/5 shadow-inner">
+                    <span class="text-gray-500 font-bold text-[8px] md:text-[9px] uppercase tracking-widest">RENT</span>
+                    <span id="rent-display" class="block text-red-400 font-bold text-base md:text-xl font-mono text-right shadow-red-900/20 drop-shadow-md leading-none">$100</span>
+                 </div>
+            </div>
+
+            <!-- Meters Row -->
+            <div class="bg-gray-900/60 rounded-lg p-2 md:p-4 border border-gray-700/50 shadow-lg backdrop-blur group">
+                <div class="flex justify-between text-[9px] md:text-xs font-bold text-gray-400 mb-1 uppercase tracking-wider group-hover:text-gray-300 transition-colors">
+                    <span>QUALIFIED LEADS</span>
+                    <span id="quota-text" class="text-emerald-400 font-mono">0/5</span>
+                </div>
+                <div class="w-full bg-black/80 rounded-full h-1.5 md:h-3 border border-gray-700 overflow-hidden">
+                    <div id="quota-bar" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-full transition-all duration-500 shadow-[0_0_15px_rgba(16,185,129,0.6)]" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="bg-gray-900/60 rounded-lg p-2 md:p-4 border border-gray-700/50 shadow-lg backdrop-blur group">
+                <div class="flex justify-between text-[9px] md:text-xs font-bold text-gray-400 mb-1 uppercase tracking-wider group-hover:text-gray-300 transition-colors">
+                    <span>SANITY</span>
+                    <span id="sanity-text" class="text-blue-400 font-mono">100%</span>
+                </div>
+                <div class="w-full bg-black/80 rounded-full h-1.5 md:h-2 border border-gray-700 overflow-hidden">
+                    <div id="sanity-bar" class="bg-gradient-to-r from-blue-600 via-blue-400 to-cyan-300 h-full rounded-full transition-all duration-300 shadow-[0_0_15px_rgba(59,130,246,0.6)]" style="width: 100%"></div>
+                </div>
+            </div>
+            
+            <!-- Desktop Cash Display -->
+            <div class="hidden md:flex items-center justify-between bg-black/60 rounded-lg p-4 border border-white/10 shadow-[inset_0_0_20px_rgba(0,0,0,0.5)]">
+                <span class="text-gray-500 text-[10px] font-bold uppercase tracking-widest">CASH</span>
+                <span id="money-display-desk" class="text-3xl font-mono text-emerald-400 font-bold drop-shadow-[0_0_5px_rgba(52,211,153,0.5)]">$50.00</span>
+            </div>
+        </div>
+
+        <!-- Shop Area (Scrollable) -->
+        <div class="flex-1 overflow-y-auto pr-1 md:pr-2 relative min-h-0 px-3 md:px-6 pb-2">
+            <h3 class="text-[10px] md:text-xs font-bold text-gray-500 uppercase mb-2 sticky top-0 bg-gray-900/95 py-2 z-10 flex items-center gap-2 border-b border-gray-800 backdrop-blur-sm">
+                <span>🛒</span> MarketPlace
+            </h3>
+            <div id="shop-container" class="space-y-2 pb-4 pt-1">
+                <!-- Items injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- === CENTER COLUMN: THE DESK (GAMEPLAY AREA) === -->
+    <div class="flex-1 relative flex flex-col items-center justify-center p-3 md:p-12 h-full overflow-y-auto z-20 bg-[#0b0d14]">
+        
+        <!-- Visual Effects -->
+        <canvas id="particle-canvas"></canvas>
+        <div class="absolute inset-0 z-0 pointer-events-none" style="background-image: url('https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2301&auto=format&fit=crop'); background-size: cover; background-position: center; opacity: 0.15; filter: grayscale(100%) contrast(150%) brightness(0.5);"></div>
+        <div class="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_0%,#000_100%)] opacity-80"></div>
+
+        <!-- Notification Area (Floats) -->
+        <div id="notification-area" class="absolute top-16 md:top-10 w-full text-center pointer-events-none h-12 z-40 flex justify-center items-center"></div>
+
+        <!-- Mobile Cash Badge -->
+        <div class="md:hidden absolute top-2 right-2 bg-black/90 backdrop-blur-md px-3 py-1.5 rounded border border-emerald-500/30 z-20 shadow-[0_0_15px_rgba(0,0,0,0.5)]">
+            <span id="money-display-mob" class="text-lg font-mono text-emerald-400 font-bold tracking-tight">$50.00</span>
+        </div>
+
+        <!-- Main Interface (The Phone) -->
+        <div class="glass-panel rounded-xl md:rounded-2xl p-4 md:p-8 w-full max-w-md shadow-2xl relative z-10 flex flex-col items-center border-t border-white/10 transition-all duration-300 my-auto" id="main-interface">
+            
+            <!-- Monitor Screen -->
+            <div class="w-full bg-black rounded-lg p-4 md:p-6 mb-3 md:mb-8 border-[3px] border-gray-800 screen-glow min-h-[120px] md:min-h-[140px] flex flex-col items-center justify-center text-center relative overflow-hidden crt-flicker">
+                <div class="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_4px,6px_100%] pointer-events-none z-20 opacity-20"></div>
+                
+                <div id="screen-content" class="relative z-10 transform transition-all w-full">
+                    <div id="avatar-container" class="mb-2 md:mb-3 text-4xl md:text-6xl transition-all duration-200 filter drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]">🏠</div>
+                    <div id="status-message" class="text-base md:text-xl font-bold text-gray-100 tracking-wide text-shadow-sm">Dialer Ready</div>
+                    <div id="sub-status" class="text-[10px] md:text-xs text-emerald-500 mt-1 md:mt-2 font-mono tracking-tight truncate w-full">List: "Expired & Crap Leads"</div>
+                </div>
+                
+                <!-- Progress Bar (UPDATED COLOR) -->
+                <div id="call-progress-container" class="absolute bottom-0 left-0 w-full h-1.5 md:h-2 bg-gray-900 hidden z-30 border-t border-gray-800">
+                    <div id="call-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600 w-0 striped-bar shadow-[0_0_10px_rgba(16,185,129,0.8)]"></div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="grid grid-cols-2 gap-2 md:gap-5 w-full">
+                <!-- Big Dial Button -->
+                <button id="btn-dial" class="btn-press col-span-2 bg-gradient-to-b from-emerald-600 to-emerald-800 border-t border-emerald-400/50 text-white font-black py-4 md:py-6 rounded-lg shadow-[0_8px_0_rgb(6,78,59),0_15px_20px_rgba(0,0,0,0.4)] flex flex-col items-center justify-center gap-0.5 md:gap-1 group active:shadow-none active:translate-y-[8px] transition-all hover:brightness-110">
+                    <div class="gloss-overlay"></div>
+                    <span id="dial-text" class="text-lg md:text-2xl tracking-widest drop-shadow-lg group-hover:text-emerald-50 transition-colors">DIAL OWNER</span>
+                    <span id="dial-cost" class="text-[9px] md:text-[10px] font-bold opacity-80 text-emerald-200 uppercase tracking-[0.2em]">Cost: 8 Sanity</span>
+                </button>
+
+                <!-- Coffee Button (Cyan/Blue) -->
+                <button id="btn-coffee" class="btn-press col-span-2 bg-gradient-to-b from-cyan-600 to-blue-700 border-t border-cyan-400/50 text-white font-bold py-3 md:py-4 rounded-lg flex flex-col items-center justify-center gap-0.5 md:gap-1 shadow-[0_6px_0_rgb(29,78,216),0_10px_15px_rgba(0,0,0,0.3)] active:shadow-none active:translate-y-[6px] transition-all hover:brightness-125">
+                    <div class="gloss-overlay"></div>
+                    <div class="flex items-center gap-2 drop-shadow-md text-cyan-50">
+                        <span class="text-lg md:text-xl">☕</span> <span class="tracking-wider text-sm md:text-base" id="coffee-label">Buy Coffee</span>
+                    </div>
+                    <span id="coffee-cost" class="text-[9px] md:text-[10px] opacity-90 text-cyan-200 font-medium tracking-wide">Cost: $50 (Restores 30% Sanity)</span>
+                </button>
+            </div>
+
+            <!-- === OVERLAYS (Inside the Phone) === -->
+            
+            <!-- Game Over: Broke/Crazy -->
+            <div id="game-over-broke-screen" class="hidden absolute inset-0 bg-black/95 z-50 flex flex-col items-center justify-center text-center p-6 backdrop-blur-sm rounded-xl">
+                <h2 class="text-2xl md:text-3xl font-black text-white mb-4 drop-shadow-lg">UNEMPLOYED</h2>
+                <p class="text-red-200 text-sm md:text-base mb-6 max-w-xs">You ran out of money or lost your mind. You are effectively useless to the company.</p>
+                <div class="text-5xl mb-6 animate-pulse">💸</div>
+                <button onclick="location.reload()" class="btn-press bg-white text-red-900 px-6 py-3 rounded-full font-bold hover:bg-gray-200 transform hover:scale-105 text-sm">Apply for Unemployment</button>
+            </div>
+
+            <!-- Game Over: Homeless -->
+            <div id="game-over-evicted" class="hidden absolute inset-0 bg-black/95 z-50 flex flex-col items-center justify-center text-center p-6 backdrop-blur-sm rounded-xl">
+                <h2 class="text-2xl md:text-3xl font-black text-orange-500 mb-4">HOMELESS</h2>
+                <p class="text-slate-300 text-sm md:text-base mb-6 max-w-xs">You couldn't pay your daily rent. The landlord changed the locks.</p>
+                <div class="text-5xl mb-6">📦</div>
+                <button onclick="location.reload()" class="btn-press bg-white text-slate-900 px-6 py-3 rounded-full font-bold hover:bg-gray-200 transform hover:scale-105 text-sm">Start Over</button>
+            </div>
+            
+            <!-- Game Over: Lawsuit -->
+            <div id="game-over-lawsuit" class="hidden absolute inset-0 bg-black/95 z-50 flex flex-col items-center justify-center text-center p-6 backdrop-blur-sm rounded-xl">
+                <h2 class="text-2xl md:text-3xl font-black text-white mb-4 neon-text text-blue-300">LAWSUIT</h2>
+                <p class="text-blue-200 text-sm md:text-base mb-6 max-w-xs">You accidentally called a Federal Judge. You are being sued for $15,000.</p>
+                <div class="text-5xl mb-6 animate-pulse">⚖️</div>
+                <button onclick="location.reload()" class="btn-press bg-white text-blue-900 px-6 py-3 rounded-full font-bold hover:bg-gray-200 transform hover:scale-105 text-sm">Flee the Country ✈️</button>
+            </div>
+
+            <!-- Game Over: Guru -->
+            <div id="game-over-guru" class="hidden absolute inset-0 bg-black/95 z-50 flex flex-col items-center justify-center text-center p-6 backdrop-blur-sm rounded-xl">
+                <h2 class="text-2xl md:text-3xl font-black text-white mb-4 drop-shadow-md">THE INFLUENCER</h2>
+                <p class="text-yellow-100 text-sm md:text-base mb-6 max-w-xs">You realized selling houses is hard. Selling courses is easy. You charge $997 for a PDF.</p>
+                <div class="text-5xl mb-6 animate-bounce">🧘‍♂️</div>
+                <button onclick="location.reload()" class="btn-press bg-white text-yellow-800 px-6 py-3 rounded-full font-bold hover:bg-gray-200 transform hover:scale-105 text-sm">Launch Mastermind 🚀</button>
+            </div>
+            
+             <!-- Day Complete -->
+            <div id="day-complete-screen" class="hidden absolute inset-0 bg-black/95 z-50 flex flex-col items-center justify-center text-center p-6 backdrop-blur-sm rounded-xl">
+                <h2 id="day-title" class="text-3xl md:text-4xl font-black text-white mb-2 neon-text">DAY COMPLETE!</h2>
+                <p id="day-summary" class="text-emerald-200 text-sm md:text-base mb-6 max-w-xs">Quota Hit.</p>
+                <div class="bg-white/10 p-4 rounded-xl mb-6 w-full max-w-xs text-left space-y-2 border border-emerald-500/30 shadow-2xl">
+                    <div class="flex justify-between text-sm"><span>Cash on hand:</span> <span id="summary-cash" class="font-mono text-white font-bold">$0</span></div>
+                    <div class="flex justify-between text-red-400 text-sm"><span>Rent Deducted:</span> <span id="summary-rent" class="font-mono font-bold">-$0</span></div>
+                    <div class="border-t border-gray-600 my-1"></div>
+                    <div class="flex justify-between font-black text-base"><span>Net Total:</span> <span id="summary-net" class="font-mono text-emerald-400">$0</span></div>
+                </div>
+                <button id="btn-next-day" class="btn-press bg-white text-emerald-900 px-8 py-3 rounded-full font-bold hover:bg-gray-200 shadow-[0_0_30px_rgba(255,255,255,0.3)] transform hover:scale-105 text-sm">Start Next Day</button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- === RIGHT COLUMN: FEED & MANAGER === -->
+    <div class="w-full md:w-1/3 lg:w-1/4 bg-gray-900/90 border-t md:border-t-0 md:border-l border-gray-800 flex flex-col h-[25dvh] md:h-auto relative z-30 backdrop-blur-md shadow-[-10px_0_20px_rgba(0,0,0,0.5)] mobile-log-fix">
+        <!-- Manager -->
+        <div id="manager-box" class="p-3 md:p-4 border-b border-gray-800/50 bg-black/20 flex items-start gap-3 border-l-4 border-l-transparent transition-all duration-300">
+            <div id="manager-avatar" class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-indigo-900/80 flex items-center justify-center text-xl md:text-2xl border-2 border-indigo-500 relative shrink-0 transition-all shadow-[0_0_10px_rgba(99,102,241,0.5)] pop-anim">
+                🕵️‍♂️
+                <div class="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 rounded-full border border-gray-900 shadow-[0_0_5px_#22c55e]"></div>
+            </div>
+            <div>
+                <h4 id="manager-name" class="text-xs md:text-sm font-bold text-white drop-shadow-md">Quality Manager</h4>
+                <p id="manager-msg" class="text-xs md:text-sm text-gray-300 mt-1 font-medium leading-tight italic opacity-90">"I'm listening to your calls. Don't mess this up."</p>
+            </div>
+        </div>
+
+        <!-- Call Log -->
+        <div class="flex-1 overflow-hidden flex flex-col">
+            <div class="p-2 bg-black/40 text-[10px] md:text-xs font-bold text-emerald-600/80 uppercase border-b border-gray-800 tracking-widest pl-4">Call Log >_</div>
+            <div id="activity-log" class="flex-1 overflow-y-auto p-2 md:p-4 font-mono text-xs md:text-sm scroll-smooth bg-black/40">
+                <div class="log-item text-gray-400 border-l-gray-700 pl-2">Dialer initialized. Day 1 / 3.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="help-modal" class="hidden absolute inset-0 bg-black/90 z-50 flex flex-col items-center justify-center p-4 backdrop-blur-lg">
+        <div class="bg-gray-900 p-6 md:p-8 rounded-2xl max-w-lg border border-gray-700 shadow-[0_0_50px_rgba(0,0,0,1)] relative w-full max-h-[80vh] flex flex-col transform transition-all">
+            <button id="btn-close-help" class="btn-press absolute top-4 right-4 text-gray-400 hover:text-white text-xl p-2 transition-colors">✕</button>
+            
+            <h2 class="text-2xl md:text-3xl font-black text-emerald-400 mb-6 border-b border-gray-700 pb-3 tracking-tight neon-text">NEW HIRE HANDBOOK</h2>
+            
+            <div class="space-y-5 overflow-y-auto flex-1 pr-2">
+                <div>
+                    <h3 class="text-white font-bold mb-1 text-lg">🎯 The Objective</h3>
+                    <p class="text-sm text-gray-400 leading-relaxed">Survive 3 Days. Hit your Lead Quota. Pay your daily Rent. Don't lose your mind.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-white font-bold mb-1 text-lg">🧠 Sanity & Cash</h3>
+                    <p class="text-sm text-gray-400 leading-relaxed">Dialing costs Sanity. Coffee ($50) restores it. If Sanity hits 0, you lose. If you can't afford coffee and have no sanity, you lose.</p>
+                </div>
+
+                <div>
+                    <h3 class="text-white font-bold mb-2 text-lg text-yellow-400">🏆 SECRET ENDINGS GUIDE</h3>
+                    <ul class="text-sm text-gray-300 space-y-3 pl-2">
+                        <li class="border-l-2 border-emerald-500 pl-3">
+                            <strong class="text-emerald-400">New Job Offer</strong><br>
+                            <span class="text-xs text-gray-500">Survive Day 3 with rent paid.</span>
+                        </li>
+                        <li class="border-l-2 border-yellow-500 pl-3">
+                            <strong class="text-yellow-400">The Influencer</strong><br>
+                            <span class="text-xs text-gray-500">Finish Day 3 with over $5,000 in cash.</span>
+                        </li>
+                        <li class="border-l-2 border-red-500 pl-3">
+                            <strong class="text-red-400">Unemployment</strong><br>
+                            <span class="text-xs text-gray-500">Run out of Sanity AND Money (Softlock).</span>
+                        </li>
+                        <li class="border-l-2 border-orange-500 pl-3">
+                            <strong class="text-orange-500">Homeless</strong><br>
+                            <span class="text-xs text-gray-500">Fail to pay your daily rent at the end of the shift.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center">
+                <button id="btn-ack-help" class="btn-press bg-emerald-600 hover:bg-emerald-500 text-white px-8 py-3 rounded-full font-bold text-sm shadow-lg w-full md:w-auto hover:shadow-emerald-500/50 transition-all transform hover:scale-105">Get To Work</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CONSTANTS & DATA ---
+        const COSTS = {
+            dialSanity: 8, // Changed from 10 to 8
+            coffeeCash: 50,
+            upgrades: {
+                headset: 150,
+                betterList: 500,
+                dualMonitors: 600,
+                fakeApp: 150
+            }
+        };
+
+        const MAX_DAYS = 3;
+
+        const POOR_MESSAGES = [
+            "Card Declined: Insufficient Funds (and dignity).",
+            "Your bank called. They're laughing at you.",
+            "You have $0. Try selling a kidney.",
+            "Error 402: Payment Required (you are broke).",
+            "Even the vending machine pities you.",
+            "Nice try. Get back to work.",
+            "Declined. Maybe try begging?",
+            "Insufficient funds. Have you tried being rich?"
+        ];
+
+        const HANGUPS = [
+            "My wife said if one more realtor calls, she's getting a gun.", 
+            "I'm listing with a Realtor.", "Who gave you my number?! I'm calling the police.", "I will die in this house. Literally.",
+            "Your offer is an insult to my family.", "Take me off your list!", "I sold that house 10 years ago, update your database!",
+            "Call me back when the market crashes.", "I'm eating dinner! Get a real job!", 
+            "Is this a scam? You sound like a scam.", "*Heavy breathing* ... *Click*", "Stop calling me!",
+            "This is a Pizza Hut, sir.", 
+            "Can you pay me in Bitcoin? No? Bye.", 
+            "I'm underwater on my mortgage, can you pay full price?", "Do not call this number again.", "I am on the Do Not Call list! Lawsuit coming!",
+            "Why do you people keep calling me?", "Is this regarding my car's extended warranty?",
+            "No english. No house.", "I'm in the hospital, call me in 20 years.",
+            "My house is haunted, you don't want it.", 
+            "Wrong number, buddy.", "Does it look like I want to sell?", 
+            "The house melted yesterday.", "I sold it to a guy named Slick Ricky.",
+            "Is this my ex-wife? Stop calling me Linda!",
+            "My lawyer advised me not to speak to humans.",
+            "I'm in the middle of a heist, call back later.", "This is the White House... just kidding, go away.",
+            "My house is actually a hologram."
+        ];
+
+        const NICE_REJECTIONS = [
+            "I'm not interested, but thanks for asking nicely.", "You have a nice voice, but no thanks.", 
+            "I appreciate the hustle, kid. But no.", "Maybe in a year, try me then.", "I actually just listed it yesterday, sorry!",
+            "No thanks, but I hope you have a great day.", "You're the 5th caller today, but the nicest one.", "I'm good, but thanks for the offer.",
+            "I'm holding onto it for my grandkids.", "Honest work is hard, keep it up.", 
+            "You seem like a good person, but I love my garden.", "Thanks for the call, but we're happy here.",
+            "I'm not selling, but you have great energy!", "God bless you, try the next number.", "I wish I had a house to sell you!",
+            "Not right now, but I'll keep your number.", "You're very polite, but the answer is no."
+        ];
+
+        const DISQUALIFICATIONS = [
+            { msg: "I'm going through a divorce, talk to my lawyer first.", reason: "LEGAL ISSUE" },
+            { msg: "I want $1 million cash. Zestimate is $200k.", reason: "PRICE TOO HIGH" },
+            { msg: "I might sell in 2030 when the kids move out.", reason: "TIMELINE TOO LONG" },
+            { msg: "I just renovated the kitchen with Italian marble.", reason: "CONDITION TOO GOOD" },
+            { msg: "My tenant has a lease for 5 more years.", reason: "TENANT ISSUE" },
+            { msg: "Sure, I'll sell. For double market value.", reason: "DELUSIONAL SELLER" },
+            { msg: "The foundation is cracking and there's a sinkhole.", reason: "CONDITION TOO BAD" },
+            { msg: "It was a meth lab last year. Is that okay?", reason: "HAZARD" },
+            { msg: "I'm waiting for Amazon to build HQ2 here.", reason: "SPECULATOR" },
+            { msg: "My ex-wife owns 50% and she hates me.", reason: "TITLE ISSUE" },
+            { msg: "I'm waiting for a sign from the universe.", reason: "UNCLEAR MOTIVATION" },
+            { msg: "I built this house with my bare hands!", reason: "EMOTIONAL ATTACHMENT" },
+            { msg: "My cat loves the window view too much.", reason: "PET ISSUE" },
+            { msg: "I buried my gold in the backyard, I can't leave.", reason: "HIDDEN TREASURE" },
+            { msg: "The house is actually a historical landmark.", reason: "HISTORICAL RESTRICTION" },
+            { msg: "I'm running a cult out of the basement.", reason: "OCCUPIED" },
+            { msg: "I'm waiting for the apocalypse, it's my bunker.", reason: "DOOMSDAY PREPPER" },
+            { msg: "I need to ask my 15 dogs first.", reason: "PET HOARDER" },
+            { msg: "I signed a contract with another guy yesterday.", reason: "ALREADY UNDER CONTRACT" },
+            { msg: "We just put on a new roof and windows. We're staying.", reason: "NO MOTIVATION" }
+        ];
+
+        const QUALIFIED_SUCCESSES = [
+            "The roof is leaking and I'm divorced. Buy it.", "I inherited this money pit. I just want cash.",
+            "Moving to Florida next month. Need to close ASAP.", 
+            "I'm behind on taxes. Can you close in 10 days.", "House is vacant and costing me money. Take it.",
+            "I lost my job. I need to downsize now.", "My wife left me. I hate this house.",
+            "It's been on the market for 6 months. Help me.", "I'm retiring to a boat. Just give me a fair price.",
+            "I'm drowning in medical bills, I need to sell.",
+            "My new job is in London, I leave on Monday.", "I just won the lottery and buying a mansion. Buy this dump.",
+            "I'm sick of being a landlord. The tenants are nightmares.", "I need cash to pay for my daughter's wedding.",
+            "The house is too big for just me now.", 
+            "I need to sell to pay off my gambling debts.", "I hate the snow, moving to Arizona immediately.",
+            "The memories here are too painful. I want out."
+        ];
+
+        const QUALITY_MANAGER_QUOTES = [
+            "You missed the mortgage balance. Now we can't calculate profit.",
+            "He said 'Maybe' and you hung up. Maybe means Yes in sales.",
+            "Why didn't you ask about the tenants? Are they paying?",
+            "That asking price was obviously fake. You should have laughed.",
+            "You didn't disqualify him fast enough. Time is money.",
+            "Why aren't you mirroring their tone? Match them!",
+            "Sloppy. You didn't even get the zip code right.",
+            "He was motivated! Why didn't you close for the appointment?",
+            "Don't sound so surprised when they say yes!",
+            "Ask open-ended questions! Who, What, Where, When!",
+            "You interrupted him! Never interrupt the seller!",
+            "Your tonality is flat. Wake up!",
+            "Did you get the email address?",
+            "He's obviously distressed. Dig for the pain!",
+            "You sound like a telemarketer. Sound like a neighbor.",
+            "Why didn't you ask about the repairs needed?",
+            "You need to strip line the motivation more.",
+            "That call was a disaster. Do better.",
+            "I'm listening to the recording. It's painful.",
+            "You are leaving money on the table!"
+        ];
+
+        const TEAM_LEADER_QUOTES = [
+            "No leads, no food.",
+            "Drill Drill Drill !",
+            "No breaks in the first hour!",
+            "Restart your router, you sound laggy.",
+            "Send me a speedtest result. Now.",
+            "@YOU, Drill now!",
+            "I don't care if they hung up, call them back!",
+            "If you aren't dialing, you are dying.",
+            "Check your ethernet cable, I missed a syllable.",
+            "Are you crying? Mute your mic.",
+            "Two minutes late. Write me up an explanation.",
+            "Less breathing, more dialing.",
+            "I see you idling. Do you want to be fired?",
+            "Why do you need your break anyway?",
+            "This is a numbers game, and your numbers are trash."
+        ];
+
+        const FLAVOR_LOGS = [
+            "Stared at a wall for 30 seconds.", "Questioning life choices...", 
+            "Adjusted headset nervously.", "Sighed loudly.",
+            "Checked bank account. Cried inside.",
+            "Daydreamed about winning the lottery.", "Rubbed tired eyes.", 
+            "Imagined punching the screen.", 
+            "Rearranged pens by color.", "Wondered if my mic is muted.",
+            "Held breath for 30 seconds.", "Drew a stick figure on a notepad.",
+            "Checked email. Still empty.", 
+            "Drank empty coffee cup."
+        ];
+
+        const DECK_CONFIG = {
+            base: {
+                meeting: 3,
+                hangup: 8,
+                disqualified: 5,
+                voicemail: 3,
+                nice_rejection: 1
+            },
+            buffed: { 
+                meeting: 5,
+                hangup: 6,
+                disqualified: 5,
+                voicemail: 3,
+                nice_rejection: 1
+            },
+             hard: {
+                meeting: 2, // Less meetings
+                hangup: 11, // More hangups
+                disqualified: 4,
+                voicemail: 2,
+                nice_rejection: 1
+            }
+        };
+
+        // --- STATE ---
+        const state = {
+            day: 1,
+            quota: 0,
+            targetQuota: 5,
+            rent: 100, 
+            sanity: 100,
+            maxSanity: 100,
+            cash: 50,
+            isCalling: false,
+            firstCallMade: false, 
+            coffeeCallsRemaining: 0,
+            upgrades: {
+                betterHeadset: false,
+                betterList: false,
+                dualMonitors: false,
+                fakeApp: false
+            },
+            stats: {
+                callsMade: 0,
+                rejections: 0,
+                leads: 0
+            },
+            managerQueue: {
+                count: 0,
+                speaker: 'Quality Manager'
+            },
+            deck: []
+        };
+
+        // --- AUDIO SYSTEM ---
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+        let audioInitialized = false;
+        let activeOscillators = []; // Track active audio nodes for cleanup
+
+        function initAudio() {
+            if (!audioCtx) {
+                try {
+                    audioCtx = new AudioCtx();
+                } catch (e) {
+                    console.warn("Audio context not supported:", e);
+                    return;
+                }
+            }
+            
+            if (!audioInitialized) {
+                // Create a silent oscillator to unlock audio on iOS
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                gainNode.gain.value = 0;
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.001);
+                audioInitialized = true;
+            }
+            
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(e => console.warn("Audio resume failed:", e));
+            }
+        }
+
+        function cleanupAudio() {
+            // Clean up any active audio oscillators
+            activeOscillators.forEach(osc => {
+                try {
+                    osc.stop();
+                    osc.disconnect();
+                } catch (e) {
+                    // Ignore errors during cleanup
+                }
+            });
+            activeOscillators = [];
+        }
+
+        function triggerHaptic(pattern = 10) {
+            if (navigator.vibrate) {
+                try {
+                    navigator.vibrate(pattern);
+                } catch (e) {
+                    console.warn("Vibration not supported:", e);
+                }
+            }
+        }
+        
+        function flashScreen(color) {
+            const overlay = document.getElementById('flash-overlay');
+            if (overlay) {
+                overlay.style.backgroundColor = color;
+                overlay.style.opacity = '0.3';
+                setTimeout(() => {
+                    overlay.style.opacity = '0';
+                }, 100);
+            }
+        }
+
+        const sfx = {
+            dial: () => {
+                if(!audioCtx || audioCtx.state !== 'running') return;
+                try {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.1);
+                    
+                    // Track for cleanup
+                    activeOscillators.push(osc);
+                    setTimeout(() => {
+                        const index = activeOscillators.indexOf(osc);
+                        if (index > -1) activeOscillators.splice(index, 1);
+                    }, 150);
+                } catch (e) {
+                    console.warn("SFX dial failed:", e);
+                }
+            },
+            coin: () => {
+                if(!audioCtx || audioCtx.state !== 'running') return;
+                try {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(1600, audioCtx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                    
+                    // Track for cleanup
+                    activeOscillators.push(osc);
+                    setTimeout(() => {
+                        const index = activeOscillators.indexOf(osc);
+                        if (index > -1) activeOscillators.splice(index, 1);
+                    }, 350);
+                } catch (e) {
+                    console.warn("SFX coin failed:", e);
+                }
+            },
+            win: () => {
+                if(!audioCtx || audioCtx.state !== 'running') return;
+                try {
+                    [440, 554, 659, 880].forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'square';
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0.05, audioCtx.currentTime + i*0.1);
+                        gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + i*0.1 + 0.2);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(audioCtx.currentTime + i*0.1);
+                        osc.stop(audioCtx.currentTime + i*0.1 + 0.2);
+                        
+                        // Track for cleanup
+                        activeOscillators.push(osc);
+                        setTimeout(() => {
+                            const index = activeOscillators.indexOf(osc);
+                            if (index > -1) activeOscillators.splice(index, 1);
+                        }, 500);
+                    });
+                } catch (e) {
+                    console.warn("SFX win failed:", e);
+                }
+            },
+            fail: () => {
+                if(!audioCtx || audioCtx.state !== 'running') return;
+                try {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(50, audioCtx.currentTime + 0.5);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.5);
+                    
+                    // Track for cleanup
+                    activeOscillators.push(osc);
+                    setTimeout(() => {
+                        const index = activeOscillators.indexOf(osc);
+                        if (index > -1) activeOscillators.splice(index, 1);
+                    }, 550);
+                } catch (e) {
+                    console.warn("SFX fail failed:", e);
+                }
+            },
+            powerup: () => {
+                if(!audioCtx || audioCtx.state !== 'running') return;
+                try {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(600, audioCtx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                    
+                    // Track for cleanup
+                    activeOscillators.push(osc);
+                    setTimeout(() => {
+                        const index = activeOscillators.indexOf(osc);
+                        if (index > -1) activeOscillators.splice(index, 1);
+                    }, 350);
+                } catch (e) {
+                    console.warn("SFX powerup failed:", e);
+                }
+            }
+        };
+
+        // --- DOM CACHE ---
+        const els = {
+            dialBtn: document.getElementById('btn-dial'),
+            dialCost: document.getElementById('dial-cost'),
+            coffeeBtn: document.getElementById('btn-coffee'),
+            coffeeCost: document.getElementById('coffee-cost'),
+            coffeeLabel: document.getElementById('coffee-label'),
+            quotaText: document.getElementById('quota-text'),
+            quotaBar: document.getElementById('quota-bar'),
+            sanityText: document.getElementById('sanity-text'),
+            sanityBar: document.getElementById('sanity-bar'),
+            moneyDesk: document.getElementById('money-display-desk'),
+            moneyMob: document.getElementById('money-display-mob'),
+            dayDisplay: document.getElementById('day-display'),
+            rentDisplay: document.getElementById('rent-display'),
+            log: document.getElementById('activity-log'),
+            status: document.getElementById('status-message'),
+            subStatus: document.getElementById('sub-status'),
+            avatar: document.getElementById('avatar-container'),
+            progressContainer: document.getElementById('call-progress-container'),
+            progressBar: document.getElementById('call-progress-bar'),
+            managerMsg: document.getElementById('manager-msg'),
+            managerBox: document.getElementById('manager-box'),
+            managerName: document.getElementById('manager-name'),
+            managerAvatar: document.getElementById('manager-avatar'),
+            shop: document.getElementById('shop-container'),
+            gameOver: document.getElementById('game-over-screen'),
+            gameOverBroke: document.getElementById('game-over-broke-screen'),
+            gameOverEvicted: document.getElementById('game-over-evicted'),
+            dayComplete: document.getElementById('day-complete-screen'),
+            dayTitle: document.getElementById('day-title'),
+            mainInterface: document.getElementById('main-interface'),
+            screenContent: document.getElementById('screen-content'),
+            gameOverLawsuit: document.getElementById('game-over-lawsuit'),
+            gameOverGuru: document.getElementById('game-over-guru'),
+            helpBtn: document.getElementById('btn-help'),
+            helpModal: document.getElementById('help-modal'),
+            closeHelpBtn: document.getElementById('btn-close-help'),
+            ackHelpBtn: document.getElementById('btn-ack-help'),
+            notif: document.getElementById('notification-area'),
+            startScreen: document.getElementById('start-screen'),
+            startBtn: document.getElementById('btn-start-game')
+        };
+
+        // --- GAME LOGIC ---
+        let gameIntervals = [];
+
+        function startGame() {
+             // Hide start screen
+             els.startScreen.style.opacity = '0';
+             setTimeout(() => {
+                 els.startScreen.classList.add('hidden');
+             }, 500);
+
+             initAudio();
+             
+             // Start game loop
+             generateDeck(); 
+             updateUI();
+             renderShop();
+             log("Shift started. Good luck.", "neutral");
+             
+             // Manager messages - one message every 10 seconds, alternating
+             gameIntervals.push(setInterval(triggerManagerMessage, 10000));
+             
+             // Flavor logs
+             gameIntervals.push(setInterval(() => {
+                 if (!state.isCalling && state.sanity > 0) {
+                     log(getRandom(FLAVOR_LOGS), "neutral");
+                 }
+             }, 35000));
+
+             // Fake app passive sanity regeneration - FIXED: only works above 10 sanity, interval changed to 2 seconds
+             gameIntervals.push(setInterval(() => {
+                 if (state.upgrades.fakeApp && state.sanity > 10 && state.sanity < state.maxSanity) {
+                     state.sanity = Math.min(state.maxSanity, state.sanity + 1);
+                     updateUI();
+                 }
+             }, 2000)); // Changed from 3000 to 2000
+        }
+
+        function cleanupGame() {
+            // Clear all intervals
+            gameIntervals.forEach(intervalId => clearInterval(intervalId));
+            gameIntervals = [];
+            
+            // Clean up audio
+            cleanupAudio();
+            
+            // Clean up confetti
+            document.querySelectorAll('.confetti').forEach(el => el.remove());
+        }
+
+        function getRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function generateDeck() {
+            let config = DECK_CONFIG.base;
+            
+            if (state.day === 3 && !state.upgrades.betterList) {
+                 config = DECK_CONFIG.hard;
+            } else if (state.upgrades.betterList) {
+                 config = DECK_CONFIG.buffed;
+            }
+
+            const newDeck = [];
+            for (let i = 0; i < config.meeting; i++) newDeck.push('meeting');
+            for (let i = 0; i < config.hangup; i++) newDeck.push('hangup');
+            for (let i = 0; i < config.disqualified; i++) newDeck.push('disqualified');
+            for (let i = 0; i < config.voicemail; i++) newDeck.push('voicemail');
+            for (let i = 0; i < config.nice_rejection; i++) newDeck.push('nice_rejection');
+
+            for (let i = newDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newDeck[i], newDeck[j]] = [newDeck[j], newDeck[i]];
+            }
+            
+            state.deck = newDeck;
+        }
+
+        function drawOutcome() {
+            if (state.deck.length === 0) {
+                generateDeck();
+            }
+            return state.deck.pop();
+        }
+
+        function triggerManagerMessage() {
+            state.managerQueue.count++;
+            // Alternate between Quality Manager and Team Leader each message
+            const isQM = (state.managerQueue.count % 2 === 0);
+            const newSpeaker = isQM ? 'Quality Manager' : 'Team Leader';
+            const switched = (state.managerQueue.speaker !== newSpeaker);
+            state.managerQueue.speaker = newSpeaker;
+
+            if (els.managerBox) els.managerBox.classList.remove('switch-anim');
+            if (els.managerAvatar) els.managerAvatar.classList.remove('pop-anim');
+            void (els.managerBox && els.managerBox.offsetWidth); 
+
+            if (isQM) {
+                if (els.managerName) els.managerName.innerText = "Quality Manager";
+                if (els.managerAvatar) {
+                    els.managerAvatar.innerText = "🕵️‍♂️";
+                    els.managerAvatar.classList.remove('bg-pink-600', 'border-pink-400');
+                    els.managerAvatar.classList.add('bg-indigo-900', 'border-indigo-500');
+                }
+                if (els.managerMsg) els.managerMsg.innerText = `"${getRandom(QUALITY_MANAGER_QUOTES)}"`;
+            } else {
+                if (els.managerName) els.managerName.innerText = "Team Leader";
+                if (els.managerAvatar) {
+                    els.managerAvatar.innerText = "👩‍💻";
+                    els.managerAvatar.classList.remove('bg-indigo-900', 'border-indigo-500');
+                    els.managerAvatar.classList.add('bg-pink-600', 'border-pink-400');
+                }
+                if (els.managerMsg) els.managerMsg.innerText = `"${getRandom(TEAM_LEADER_QUOTES)}"`;
+            }
+            
+            if (els.managerBox) els.managerBox.classList.add('switch-anim');
+            if (els.managerAvatar) els.managerAvatar.classList.add('pop-anim');
+        }
+
+        function getCallCost() { return COSTS.dialSanity; }
+        function getCoffeeCost() { return COSTS.coffeeCash; }
+
+        function updateUI() {
+            // Stats
+            if (els.dayDisplay) els.dayDisplay.innerText = state.day;
+            if (els.rentDisplay) els.rentDisplay.innerText = `$${state.rent}`;
+            
+            if (els.quotaText) els.quotaText.innerText = `${state.quota}/${state.targetQuota}`;
+            const quotaPct = Math.min((state.quota / state.targetQuota) * 100, 100);
+            if (els.quotaBar) els.quotaBar.style.width = `${quotaPct}%`;
+
+            if (els.sanityText) els.sanityText.innerText = `${Math.max(0, Math.floor(state.sanity))}%`;
+            const sanityPct = (state.sanity / state.maxSanity) * 100;
+            if (els.sanityBar) els.sanityBar.style.width = `${Math.max(0, sanityPct)}%`;
+            
+            // Sanity Visuals
+            if (state.sanity < 30) {
+                if (els.sanityBar) els.sanityBar.className = 'h-2 rounded-full transition-all duration-300 bg-red-500';
+                if (els.mainInterface) els.mainInterface.classList.add('danger-pulse');
+            } else {
+                if (els.sanityBar) els.sanityBar.className = 'h-2 rounded-full transition-all duration-300 bg-blue-500';
+                if (els.mainInterface) els.mainInterface.classList.remove('danger-pulse');
+            }
+
+            // Cash Visuals
+            if (els.moneyDesk) els.moneyDesk.innerText = `$${state.cash.toFixed(2)}`;
+            if (els.moneyMob) els.moneyMob.innerText = `$${state.cash.toFixed(2)}`;
+            
+            if (state.cash < 0) {
+                 if (els.moneyDesk) {
+                     els.moneyDesk.classList.remove('text-emerald-400', 'drop-shadow-[0_0_5px_rgba(52,211,153,0.5)]');
+                     els.moneyDesk.classList.add('text-red-500', 'drop-shadow-[0_0_5px_rgba(239,68,68,0.5)]');
+                 }
+                 
+                 if (els.moneyMob) {
+                     els.moneyMob.classList.remove('text-emerald-400');
+                     els.moneyMob.classList.add('text-red-500');
+                 }
+            } else {
+                 if (els.moneyDesk) {
+                     els.moneyDesk.classList.remove('text-red-500', 'drop-shadow-[0_0_5px_rgba(239,68,68,0.5)]');
+                     els.moneyDesk.classList.add('text-emerald-400', 'drop-shadow-[0_0_5px_rgba(52,211,153,0.5)]');
+                 }
+
+                 if (els.moneyMob) {
+                     els.moneyMob.classList.remove('text-red-500');
+                     els.moneyMob.classList.add('text-emerald-400');
+                 }
+            }
+            
+            if (els.moneyDesk) {
+                els.moneyDesk.classList.remove('money-pop');
+                void els.moneyDesk.offsetWidth; 
+            }
+
+            // Buttons
+            const cost = getCallCost();
+            if (els.dialCost) els.dialCost.innerText = `Cost: ${cost} Sanity`;
+            
+            const coffeePrice = getCoffeeCost();
+            if (state.coffeeCallsRemaining > 0) {
+                if (els.coffeeBtn) {
+                    els.coffeeBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    els.coffeeBtn.disabled = true;
+                }
+                if (els.coffeeLabel) els.coffeeLabel.innerText = `Caffeine Overdose (${state.coffeeCallsRemaining} calls)`;
+                if (els.coffeeCost) els.coffeeCost.innerText = "Cooldown Active";
+            } else {
+                if (els.coffeeLabel) els.coffeeLabel.innerText = "Buy Coffee";
+                if (els.coffeeCost) els.coffeeCost.innerText = `Cost: $${coffeePrice} (Restores 30% Sanity)`;
+                
+                 if (state.cash < coffeePrice || state.sanity >= state.maxSanity) {
+                    if (els.coffeeBtn) {
+                        els.coffeeBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                        els.coffeeBtn.disabled = true;
+                    }
+                } else {
+                    if (els.coffeeBtn) {
+                        els.coffeeBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        els.coffeeBtn.disabled = false;
+                    }
+                }
+            }
+
+            if (state.isCalling) {
+                if (els.dialBtn) {
+                    els.dialBtn.disabled = true;
+                    els.dialBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            } else {
+                if (els.dialBtn) {
+                    els.dialBtn.disabled = false;
+                    els.dialBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }
+
+            checkSoftLock();
+        }
+
+        function log(msg, type = 'neutral') {
+            if (!els.log) return;
+            
+            const div = document.createElement('div');
+            div.className = `log-item pl-2 border-l-2`;
+            
+             if (type === 'success') {
+                div.classList.add('text-emerald-400', 'border-emerald-500');
+                div.innerText = `[LEAD] ${msg}`;
+            } else if (type === 'fail') {
+                div.classList.add('text-red-400', 'border-red-500');
+                div.innerText = `[FAIL] ${msg}`;
+            } else if (type === 'nice') {
+                div.classList.add('text-blue-300', 'border-blue-500');
+                div.innerText = `[NICE] ${msg}`;
+            } else if (type === 'profit') {
+                div.classList.add('text-yellow-400', 'border-yellow-500');
+                div.innerText = `[$$$] ${msg}`;
+            } else if (type === 'disqualified') {
+                div.classList.add('text-orange-300', 'border-orange-500');
+                div.innerText = `[DISQ] ${msg}`;
+            } else if (type === 'voicemail') {
+                div.classList.add('text-indigo-300', 'border-indigo-500');
+                div.innerText = `[VM] ${msg}`;
+            } else if (type === 'gatekeeper') {
+                div.classList.add('text-pink-400', 'border-pink-500');
+                div.innerText = `[GATE] ${msg}`;
+            } else if (type.startsWith('text-')) {
+                 div.className = `log-item pl-2 border-l-2 border-gray-600 ${type}`;
+                 div.innerText = `> ${msg}`;
+            } else {
+                div.classList.add('text-gray-400', 'border-gray-700');
+                div.innerText = `> ${msg}`;
+            }
+
+            els.log.prepend(div);
+            if (els.log.children.length > 30) els.log.removeChild(els.log.lastChild);
+        }
+
+        function showFloatingText(text, colorClass) {
+            const floatEl = document.createElement('div');
+            floatEl.innerText = text;
+            floatEl.className = `floating-text ${colorClass}`;
+            document.body.appendChild(floatEl);
+            setTimeout(() => {
+                if (floatEl.parentNode) {
+                    floatEl.parentNode.removeChild(floatEl);
+                }
+            }, 1200);
+        }
+
+        function triggerConfetti() {
+            for (let i = 0; i < 50; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.top = '-10px';
+                c.style.backgroundColor = ['#10B981', '#34D399', '#FFD700'][Math.floor(Math.random()*3)];
+                c.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                document.body.appendChild(c);
+                setTimeout(() => {
+                    if (c.parentNode) {
+                        c.parentNode.removeChild(c);
+                    }
+                }, 4000);
+            }
+        }
+        
+        // --- HELP MODAL ---
+        if (els.helpBtn) els.helpBtn.addEventListener('click', () => { 
+            if (els.helpModal) els.helpModal.classList.remove('hidden'); 
+            triggerHaptic(); 
+        });
+        if (els.closeHelpBtn) els.closeHelpBtn.addEventListener('click', () => { 
+            if (els.helpModal) els.helpModal.classList.add('hidden'); 
+            triggerHaptic(); 
+        });
+        if (els.ackHelpBtn) els.ackHelpBtn.addEventListener('click', () => { 
+            if (els.helpModal) els.helpModal.classList.add('hidden'); 
+            triggerHaptic(); 
+        });
+
+        // --- START GAME LISTENER ---
+        if (els.startBtn) {
+             els.startBtn.addEventListener('click', () => {
+                 startGame();
+             });
+        }
+
+        // --- BUTTON LISTENERS ---
+        if (els.dialBtn) {
+            els.dialBtn.addEventListener('click', (e) => {
+                initAudio();
+                triggerHaptic(15);
+                
+                if (state.isCalling) return;
+                if (state.sanity <= 0) return; 
+
+                const cost = getCallCost();
+                if (state.sanity < cost) {
+                    log("Too burned out. Need coffee ASAP.", "fail");
+                    shakeScreen();
+                    flashScreen('#EF4444');
+                    return;
+                }
+
+                sfx.dial();
+                if (state.coffeeCallsRemaining > 0) state.coffeeCallsRemaining--;
+                startCall();
+            });
+        }
+
+        if (els.coffeeBtn) {
+            els.coffeeBtn.addEventListener('click', (e) => {
+                initAudio();
+                triggerHaptic(15);
+                
+                if (state.coffeeCallsRemaining > 0) {
+                    shakeScreen();
+                    return;
+                }
+
+                const price = getCoffeeCost();
+                if (state.cash >= price && state.sanity < state.maxSanity) {
+                    state.cash -= price;
+                    state.sanity = Math.min(state.maxSanity, state.sanity + (state.maxSanity * 0.3));
+                    state.coffeeCallsRemaining = 3;
+                    sfx.powerup();
+                    log("It tastes like burnt rubber and desperation. Delicious.", "neutral");
+                    showFloatingText("+30% SANITY", "text-cyan-400");
+                    flashScreen('#22d3ee');
+                    updateUI();
+                } else if (state.cash < price) {
+                    const msg = POOR_MESSAGES[Math.floor(Math.random() * POOR_MESSAGES.length)];
+                    log(msg, "fail");
+                    sfx.fail();
+                    shakeScreen();
+                    flashScreen('#EF4444');
+                }
+            });
+        }
+
+        function startCall() {
+            state.isCalling = true;
+            state.sanity -= getCallCost();
+            state.stats.callsMade++;
+            updateUI();
+
+            if (els.status) els.status.innerText = "Dialing...";
+            if (els.subStatus) els.subStatus.innerText = "Connecting...";
+            if (els.avatar) {
+                els.avatar.innerText = "📡";
+                els.avatar.classList.add('animate-pulse');
+            }
+            if (els.screenContent) els.screenContent.classList.remove('glitch-anim');
+            
+            if (els.progressContainer) els.progressContainer.classList.remove('hidden');
+            if (els.progressBar) els.progressBar.style.width = '0%';
+            
+            const duration = state.upgrades.betterHeadset ? 1000 : 2000;
+
+            if (els.progressBar) {
+                els.progressBar.style.transition = `width ${duration}ms linear`;
+                void els.progressBar.offsetHeight; 
+                els.progressBar.style.width = '100%';
+            }
+
+            setTimeout(resolveCall, duration);
+        }
+
+        function resolveCall() {
+            state.isCalling = false;
+            if (els.progressContainer) els.progressContainer.classList.add('hidden');
+            if (els.avatar) els.avatar.classList.remove('animate-pulse');
+
+            if (!state.firstCallMade) {
+                state.firstCallMade = true;
+                log("TUTORIAL: Rejection is part of the job. Try again.", "text-orange-400");
+                sfx.fail();
+                triggerHaptic([50, 50, 50]);
+                flashScreen('#EF4444');
+                
+                if (els.status) {
+                    els.status.innerText = "REJECTED";
+                    els.status.className = "text-lg font-bold text-red-500";
+                }
+                if (els.subStatus) els.subStatus.innerText = "Welcome to the floor.";
+                if (els.avatar) els.avatar.innerText = "🤬";
+                if (els.screenContent) {
+                    els.screenContent.classList.add('glitch-anim');
+                    setTimeout(() => els.screenContent.classList.remove('glitch-anim'), 500);
+                }
+                
+                log(`Owner: "Who gave you this number? I'm calling the police!"`, "fail");
+                shakeScreen();
+                state.sanity -= 10;
+                
+                const penalty = state.day * 5; // Changed from day * 2 to day * 5
+                state.cash -= penalty;
+                showFloatingText(`-$${penalty}`, "text-red-500");
+                 
+                updateUI();
+                return;
+            }
+
+            let outcome = drawOutcome();
+            const isHangup = outcome === 'hangup';
+            if (isHangup) {
+                 const penalty = state.day * 5; // Changed from day * 2 to day * 5
+                 state.cash -= penalty;
+                 showFloatingText(`-$${penalty}`, "text-red-500");
+                 flashScreen('#EF4444');
+            } else {
+                 // Only show +$10 for outcomes that actually give cash (not nice rejection)
+                 if (outcome !== 'nice_rejection') {
+                     const baseSalary = 10; // Changed from 5 to 10
+                     state.cash += baseSalary;
+                     showFloatingText("+$10", "text-emerald-400");
+                     flashScreen('#10B981');
+                     if (els.moneyDesk) els.moneyDesk.classList.add('money-pop');
+                 }
+            }
+            
+            handleOutcome(outcome);
+            checkGameOver();
+        }
+
+        function handleOutcome(type) {
+            if (type === 'hangup') {
+                 if (Math.random() < 0.01) {
+                     setTimeout(() => {
+                         if (els.gameOverLawsuit) els.gameOverLawsuit.classList.remove('hidden');
+                         triggerHaptic([100, 50, 100, 50, 500]);
+                         cleanupGame();
+                     }, 500);
+                     return;
+                 }
+            }
+            
+            if (type === 'meeting') {
+                state.quota++;
+                state.stats.leads++;
+                let commission = 350;
+                if (state.upgrades.dualMonitors) {
+                    commission += 150;
+                    showFloatingText("+$150 BONUS", "text-yellow-400");
+                }
+                state.cash += commission;
+                state.sanity = Math.min(state.maxSanity, state.sanity + 15); // Changed from +10 to +15
+                
+                if (els.status) {
+                    els.status.innerText = "LEAD QUALIFIED!";
+                    els.status.className = "text-xl font-bold text-emerald-400";
+                }
+                if (els.subStatus) els.subStatus.innerText = "Verified details. Contract sent.";
+                if (els.avatar) {
+                    els.avatar.innerText = "📝";
+                    els.avatar.classList.add('pop-anim');
+                    setTimeout(() => els.avatar.classList.remove('pop-anim'), 500);
+                }
+                
+                const msg = getRandom(QUALIFIED_SUCCESSES);
+                log(msg, "success");
+                sfx.win();
+                sfx.coin();
+                triggerHaptic([50, 50, 100]);
+                showFloatingText(`+$${commission}`, "text-emerald-400");
+                showFloatingText("+15 Sanity", "text-blue-400"); // Changed from +10 to +15
+                triggerConfetti();
+
+            } else if (type === 'disqualified') {
+                if (els.status) {
+                    els.status.innerText = "Disqualified";
+                    els.status.className = "text-lg font-bold text-orange-400";
+                }
+                const scenario = getRandom(DISQUALIFICATIONS);
+                if (els.subStatus) els.subStatus.innerText = `Reason: ${scenario.reason}`;
+                if (els.avatar) {
+                    els.avatar.innerText = "🗑️";
+                    els.avatar.classList.add('pop-anim');
+                    setTimeout(() => els.avatar.classList.remove('pop-anim'), 500);
+                }
+                
+                log(`Owner: "${scenario.msg}"`, "disqualified");
+                state.sanity = Math.min(state.maxSanity, state.sanity + 2);
+
+            } else if (type === 'nice_rejection') {
+                if (els.status) {
+                    els.status.innerText = "Polite Rejection";
+                    els.status.className = "text-lg font-bold text-blue-300";
+                }
+                // Changed from "Rare unicorn seller" to "They were actually nice"
+                if (els.subStatus) els.subStatus.innerText = "They were actually nice.";
+                if (els.avatar) {
+                    els.avatar.innerText = "😌";
+                    els.avatar.classList.add('pop-anim');
+                    setTimeout(() => els.avatar.classList.remove('pop-anim'), 500);
+                }
+                
+                const msg = getRandom(NICE_REJECTIONS);
+                log(`Owner: "${msg}"`, "nice");
+                state.sanity = Math.min(state.maxSanity, state.sanity + 10); // Changed from +5 to +10
+                showFloatingText("+10 Sanity", "text-blue-300"); // Changed from +5 to +10
+
+            } else if (type === 'voicemail') {
+                if (els.status) {
+                    els.status.innerText = "Voicemail";
+                    els.status.className = "text-lg font-bold text-gray-400";
+                }
+                if (els.subStatus) els.subStatus.innerText = "No answer. Hung up.";
+                if (els.avatar) {
+                    els.avatar.innerText = "📵";
+                    els.avatar.classList.add('pop-anim');
+                    setTimeout(() => els.avatar.classList.remove('pop-anim'), 500);
+                }
+                log("Hit voicemail. No message left.", "voicemail");
+
+            } else {
+                if (els.status) {
+                    els.status.innerText = "REJECTED";
+                    els.status.className = "text-lg font-bold text-red-500";
+                }
+                if (els.subStatus) els.subStatus.innerText = "They are NOT happy.";
+                if (els.avatar) els.avatar.innerText = "🤬";
+                if (els.screenContent) {
+                    els.screenContent.classList.add('glitch-anim');
+                    setTimeout(() => els.screenContent.classList.remove('glitch-anim'), 500);
+                }
+                
+                const rejectionMsg = getRandom(HANGUPS);
+                log(`Owner: "${rejectionMsg}"`, "fail");
+                sfx.fail();
+                triggerHaptic(50);
+                shakeScreen();
+                state.sanity -= 10;
+            }
+            updateUI();
+        }
+
+        function shakeScreen() {
+            const panel = document.querySelector('.glass-panel');
+            if (panel) {
+                panel.classList.add('shake-anim');
+                setTimeout(() => panel.classList.remove('shake-anim'), 500);
+            }
+        }
+
+        function checkSoftLock() {
+            // Don't check during calls
+            if (state.isCalling) return;
+
+            const dialCost = getCallCost();
+            const coffeeCost = getCoffeeCost();
+            
+            // Proper softlock detection
+            const hasFakeApp = state.upgrades.fakeApp;
+            const canMakeCall = state.sanity >= dialCost;
+            const canBuyCoffee = state.cash >= coffeeCost && state.sanity < state.maxSanity && state.coffeeCallsRemaining === 0;
+            const fakeAppWillHelp = hasFakeApp && state.sanity > 10; // Fake app only works above 10 sanity
+            
+            // Instant death if sanity hits 0
+            if (state.sanity <= 0) {
+                triggerGameOver();
+                return;
+            }
+            
+            // FIXED: Improved softlock detection - check if player can't make calls AND can't restore sanity
+            if (!canMakeCall && !canBuyCoffee && !fakeAppWillHelp) {
+                triggerGameOver();
+            }
+        }
+        
+        function triggerGameOver() {
+             cleanupGame();
+             setTimeout(() => {
+                if (els.gameOverBroke && els.gameOverBroke.classList.contains('hidden')) {
+                    els.gameOverBroke.classList.remove('hidden');
+                    triggerHaptic([200, 100, 200]);
+                }
+            }, 1000);
+        }
+
+        function checkGameOver() {
+            if (state.quota >= state.targetQuota) {
+                setTimeout(() => showEndDayScreen(), 500);
+            }
+        }
+        
+        function showEndDayScreen() {
+            if (!els.dayComplete) return;
+            
+            els.dayComplete.classList.remove('hidden');
+            triggerHaptic([100, 50, 100]);
+            
+            const summaryCash = document.getElementById('summary-cash');
+            const summaryRent = document.getElementById('summary-rent');
+            const summaryNet = document.getElementById('summary-net');
+            
+            if (summaryCash) summaryCash.innerText = `$${state.cash.toFixed(2)}`;
+            if (summaryRent) summaryRent.innerText = `-$${state.rent}`;
+            
+            const net = state.cash - state.rent;
+            if (summaryNet) summaryNet.innerText = `$${net.toFixed(2)}`;
+            
+            const nextDayBtn = document.getElementById('btn-next-day');
+            
+            // Prevent button spam
+            let nextDayProcessing = false;
+            
+            if (state.day >= MAX_DAYS && net >= 0) {
+                if (state.cash > 5000) {
+                    cleanupGame();
+                    els.dayComplete.classList.add('hidden');
+                    if (els.gameOverGuru) els.gameOverGuru.classList.remove('hidden');
+                    return;
+                }
+                if (els.dayTitle) els.dayTitle.innerText = "NEW JOB OFFER!";
+                const daySummary = document.getElementById('day-summary');
+                if (daySummary) daySummary.innerText = "You survived 3 days of hell. A competitor saw your stats and hired you for a base salary job.";
+                if (nextDayBtn) {
+                    nextDayBtn.innerText = "Take the Offer";
+                    nextDayBtn.onclick = () => {
+                        if (nextDayProcessing) return;
+                        nextDayProcessing = true;
+                        location.reload(); 
+                    };
+                }
+                triggerConfetti();
+                return;
+            }
+
+            if (net < 0) {
+                if (nextDayBtn) {
+                    nextDayBtn.innerText = "Go Bankrupt (Game Over)";
+                    nextDayBtn.className = "btn-press bg-white text-red-900 px-10 py-4 rounded-full font-bold hover:bg-gray-200 shadow-lg text-sm";
+                    nextDayBtn.onclick = () => { 
+                        if (nextDayProcessing) return;
+                        nextDayProcessing = true;
+                        cleanupGame();
+                        els.dayComplete.classList.add('hidden'); 
+                        if (els.gameOverEvicted) els.gameOverEvicted.classList.remove('hidden'); 
+                    };
+                }
+            } else {
+                if (nextDayBtn) {
+                    nextDayBtn.innerText = `Start Day ${state.day + 1}`;
+                    nextDayBtn.className = "btn-press bg-white text-emerald-900 px-10 py-4 rounded-full font-bold hover:bg-gray-200 shadow-lg transform hover:scale-105 text-sm";
+                    nextDayBtn.onclick = (e) => {
+                        if (nextDayProcessing) return;
+                        nextDayProcessing = true;
+                        if (els.dayComplete.classList.contains('hidden')) return; 
+                        startNextDay(net);
+                    };
+                }
+            }
+        }
+        
+        function startNextDay(netCash) {
+            state.day++;
+            state.cash = netCash;
+            state.quota = 0;
+            state.targetQuota += 2; 
+            state.rent += 350; 
+            
+            // Reset Coffee Cooldown between days
+            state.coffeeCallsRemaining = 0;
+            
+            generateDeck();
+            if (els.dayComplete) els.dayComplete.classList.add('hidden');
+            log(`Day ${state.day} started. Rent is now $${state.rent}.`, "neutral");
+            updateUI();
+        }
+
+        // --- SHOP ---
+        function renderShop() {
+            if (!els.shop) return;
+            
+            const items = [
+                { id: 'headset', name: 'Gaming Headset', desc: 'Block out the sound of your coworkers crying. Calls connect 50% faster.', cost: COSTS.upgrades.headset, owned: state.upgrades.betterHeadset, icon: '🎧', action: () => { state.upgrades.betterHeadset = true; } },
+                { id: 'fakeapp', name: 'Fake Dial Tone App', desc: 'Pretend to be on a call when the manager walks by. Passive Sanity generation (stops working below 10 sanity).', cost: COSTS.upgrades.fakeApp, owned: state.upgrades.fakeApp, icon: '📱', action: () => { state.upgrades.fakeApp = true; } },
+                { id: 'betterlist', name: 'Better List', desc: 'Leads who actually own phones. 25% Lead Chance.', cost: COSTS.upgrades.betterList, owned: state.upgrades.betterList, icon: '📋', action: () => { state.upgrades.betterList = true; generateDeck(); } },
+                { id: 'dualmonitors', name: 'Dual Monitors', desc: 'Twice the screen space to look at Zillow listings. +$150 Bonus per meeting.', cost: COSTS.upgrades.dualMonitors, owned: state.upgrades.dualMonitors, icon: '🖥️', action: () => { state.upgrades.dualMonitors = true; } }
+            ];
+            
+            els.shop.innerHTML = '';
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = `bg-gray-800/80 p-2 md:p-3 rounded-lg border ${item.owned ? 'border-emerald-500/50 opacity-50' : 'border-gray-700'} flex justify-between items-center transition hover:bg-gray-800 shadow-sm`;
+                div.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="text-xl md:text-2xl flex-shrink-0">${item.icon}</div>
+                        <div class="min-w-0">
+                            <div class="text-xs md:text-sm font-bold text-white truncate">${item.name}</div>
+                            <div class="text-[10px] md:text-xs text-gray-400 leading-tight">${item.desc}</div>
+                        </div>
+                    </div>
+                    <button class="shop-btn btn-press px-3 py-1.5 rounded text-[10px] md:text-xs font-bold flex-shrink-0 whitespace-nowrap ${item.owned ? 'bg-transparent text-emerald-500 cursor-default' : 'bg-emerald-700 hover:bg-emerald-600 text-white'} transition-colors ml-2">
+                        ${item.owned ? 'OWNED' : '$' + item.cost}
+                    </button>
+                `;
+                const btn = div.querySelector('.shop-btn');
+                if (btn) {
+                    btn.addEventListener('click', () => !item.owned && buyItem(item));
+                }
+                els.shop.appendChild(div);
+            });
+        }
+
+        function buyItem(item) {
+            triggerHaptic(20);
+            if (state.cash >= item.cost) {
+                state.cash -= item.cost;
+                item.action();
+                log(`Bought upgrade: ${item.name}`, "profit");
+                sfx.coin();
+                flashScreen('#10B981');
+                updateUI();
+                renderShop();
+            } else {
+                const msg = POOR_MESSAGES[Math.floor(Math.random() * POOR_MESSAGES.length)];
+                log(msg, "fail");
+                sfx.fail();
+                shakeScreen();
+                flashScreen('#EF4444');
+            }
+        }
+
+        // --- CANVAS PARTICLES ---
+        const canvas = document.getElementById('particle-canvas');
+        let ctx, particles = [];
+
+        function initParticles() {
+            if (!canvas) return;
+            
+            ctx = canvas.getContext('2d');
+            particles = [];
+            for (let i = 0; i < 50; i++) particles.push(new Particle());
+        }
+
+        function resizeCanvas() {
+            if (!canvas) return;
+            
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.5;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+            draw() {
+                if (!ctx) return;
+                ctx.fillStyle = `rgba(16, 185, 129, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animateParticles() {
+            if (!ctx || !canvas) return;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateParticles);
+        }
+        
+        // --- INIT ---
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            particles = [];
+            initParticles();
+        });
+        
+        // Initialize on load
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            initParticles();
+            animateParticles();
+        });
+
+    </script>
+</body>
+</html>
